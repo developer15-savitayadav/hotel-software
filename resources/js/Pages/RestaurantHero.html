@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>美食推荐</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --cream: #FBF7F0;
+    --terracotta: #D4785C;
+    --terracotta-dark: #B8624A;
+    --charcoal: #2C2420;
+    --charcoal-light: #5A4F48;
+    --gold: #C9A96E;
+    --warm-white: #FFFDF8;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--charcoal);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  .hero {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 100vh;
+    position: relative;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 80%, rgba(212, 120, 92, 0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, rgba(201, 169, 110, 0.05) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 4rem 5rem;
+    max-width: 600px;
+  }
+
+  .brand-mark {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .brand-mark .bee {
+    width: 36px;
+    height: 36px;
+    position: relative;
+  }
+
+  .brand-mark .bee svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .brand-mark span {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: var(--charcoal);
+  }
+
+  .restaurant-name {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--charcoal);
+    margin-bottom: 0.5rem;
+    animation: fadeUp 0.8s ease-out both;
+  }
+
+  .restaurant-name .highlight {
+    color: var(--terracotta);
+  }
+
+  .subtitle {
+    font-family: 'DM Sans', sans-serif;
+    font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+    font-weight: 300;
+    line-height: 1.7;
+    color: var(--charcoal-light);
+    max-width: 420px;
+    margin-bottom: 2rem;
+    animation: fadeUp 0.8s ease-out 0.15s both;
+  }
+
+  .separator {
+    width: 48px;
+    height: 1px;
+    background: linear-gradient(to right, var(--terracotta), transparent);
+    margin-bottom: 2rem;
+    animation: fadeUp 0.8s ease-out 0.3s both;
+  }
+
+  .actions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+    animation: fadeUp 0.8s ease-out 0.4s both;
+  }
+
+  .btn-book {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--terracotta);
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 1rem 2.25rem;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    box-shadow: 0 4px 20px rgba(212, 120, 92, 0.3);
+    text-decoration: none;
+  }
+
+  .btn-book:hover {
+    background: var(--terracotta-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(212, 120, 92, 0.4);
+  }
+
+  .btn-book svg {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.3s ease;
+  }
+
+  .btn-book:hover svg {
+    transform: translateX(3px);
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: transparent;
+    color: var(--charcoal-light);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 1rem 1.5rem;
+    border: 1px solid rgba(44, 36, 32, 0.15);
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.35s ease;
+    text-decoration: none;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--terracotta);
+    color: var(--terracotta);
+    background: rgba(212, 120, 92, 0.04);
+  }
+
+  .time-display {
+    position: absolute;
+    bottom: 3rem;
+    right: 4rem;
+    font-family: 'Playfair Display', serif;
+    font-size: 3.5rem;
+    font-weight: 400;
+    color: rgba(44, 36, 32, 0.08);
+    letter-spacing: 0.05em;
+    animation: fadeUp 0.8s ease-out 0.6s both;
+    z-index: 1;
+  }
+
+  .hero-decorative {
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hero-decorative::before {
+    content: '';
+    position: absolute;
+    width: 500px;
+    height: 500px;
+    border-radius: 50%;
+    border: 1px solid rgba(212, 120, 92, 0.12);
+    animation: pulse-ring 8s ease-in-out infinite;
+  }
+
+  .hero-decorative::after {
+    content: '';
+    position: absolute;
+    width: 350px;
+    height: 350px;
+    border-radius: 50%;
+    border: 1px solid rgba(201, 169, 110, 0.15);
+    animation: pulse-ring 8s ease-in-out infinite reverse;
+  }
+
+  .dining-illustration {
+    position: relative;
+    width: 400px;
+    height: 400px;
+    opacity: 0.15;
+    animation: fadeUp 1s ease-out 0.5s both;
+  }
+
+  .dining-illustration svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .floating-element {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.06;
+  }
+
+  .floating-element:nth-child(1) {
+    width: 120px;
+    height: 120px;
+    background: var(--terracotta);
+    top: 15%;
+    right: 10%;
+    animation: float 6s ease-in-out infinite;
+  }
+
+  .floating-element:nth-child(2) {
+    width: 80px;
+    height: 80px;
+    background: var(--gold);
+    bottom: 20%;
+    left: 8%;
+    animation: float 7s ease-in-out infinite reverse;
+  }
+
+  .floating-element:nth-child(3) {
+    width: 60px;
+    height: 60px;
+    background: var(--terracotta);
+    top: 55%;
+    right: 20%;
+    animation: float 5s ease-in-out infinite 1s;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse-ring {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.1); opacity: 0.5; }
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-12px) scale(1.05); }
+  }
+
+  .pattern-overlay {
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 5 Q35 15 30 25 Q25 15 30 5Z' fill='none' stroke='rgba(212,120,92,0.04)' stroke-width='0.5'/%3E%3Ccircle cx='30' cy='30' r='2' fill='rgba(212,120,92,0.03)'/%3E%3C/svg%3E");
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .bottom-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(to right, var(--terracotta), var(--gold), transparent);
+    z-index: 2;
+  }
+
+  @media (max-width: 1024px) {
+    .hero {
+      grid-template-columns: 1fr;
+    }
+    .hero-content {
+      padding: 3rem 2rem;
+      max-width: 100%;
+      justify-content: center;
+      min-height: 50vh;
+    }
+    .hero-decorative {
+      display: none;
+    }
+    .time-display {
+      right: 2rem;
+      bottom: 2rem;
+      font-size: 2.5rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .hero-content {
+      padding: 2rem 1.5rem;
+    }
+    .actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .btn-book, .btn-secondary {
+      justify-content: center;
+      padding: 0.9rem 1.5rem;
+    }
+    .time-display {
+      font-size: 2rem;
+      right: 1.5rem;
+      bottom: 1.5rem;
+    }
+    .brand-mark {
+      margin-bottom: 2rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<section class="hero" role="banner">
+  <div class="pattern-overlay"></div>
+
+  <div class="hero-content">
+    <div class="brand-mark">
+      <div class="bee">
+        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="18" cy="20" rx="10" ry="7" fill="#D4785C"/>
+          <ellipse cx="18" cy="20" rx="10" ry="7" fill="url(#beeGrad)" opacity="0.3"/>
+          <circle cx="14" cy="18" r="2" fill="#2C2420"/>
+          <circle cx="22" cy="18" r="2" fill="#2C2420"/>
+          <path d="M18 13 C18 13 19.5 10 21 10 C22.5 10 22.5 13 22.5 13" stroke="#D4785C" stroke-width="1.2" fill="none"/>
+          <path d="M18 13 C18 13 16.5 10 15 10 C13.5 10 13.5 13 13.5 13" stroke="#D4785C" stroke-width="1.2" fill="none"/>
+          <path d="M6 18 Q12 12 18 18 Q24 12 30 18" stroke="#C9A96E" stroke-width="1" fill="none"/>
+          <path d="M6 22 Q12 16 18 22 Q24 16 30 22" stroke="#C9A96E" stroke-width="1" fill="none" opacity="0.6"/>
+          <defs>
+            <linearGradient id="beeGrad" x1="8" y1="14" x2="28" y2="26">
+              <stop offset="0%" stop-color="#D4785C"/>
+              <stop offset="100%" stop-color="#C9A96E"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <span>BEE</span>
+    </div>
+
+    <h1 class="restaurant-name">
+      美<span class="highlight">食</span>推荐
+    </h1>
+
+    <p class="subtitle">
+      A taste of perfection in every dish — fine dining with a modern twist.
+    </p>
+
+    <div class="separator" role="separator"></div>
+
+    <div class="actions">
+      <a href="#" class="btn-book">
+        BOOK
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+      <a href="#" class="btn-secondary">Explore Menu</a>
+    </div>
+  </div>
+
+  <div class="hero-decorative">
+    <div class="floating-element"></div>
+    <div class="floating-element"></div>
+    <div class="floating-element"></div>
+    <div class="dining-illustration">
+      <svg viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="200" cy="200" rx="140" ry="40" stroke="#D4785C" stroke-width="0.8" opacity="0.5"/>
+        <ellipse cx="200" cy="200" rx="100" ry="30" stroke="#C9A96E" stroke-width="0.6" opacity="0.4"/>
+        <circle cx="200" cy="200" r="60" stroke="#D4785C" stroke-width="0.5" opacity="0.3"/>
+        <ellipse cx="200" cy="220" rx="80" ry="20" stroke="#D4785C" stroke-width="0.8" opacity="0.3" transform="rotate(-15 200 220)"/>
+        <path d="M120 160 Q160 130 200 150 Q240 130 280 160" stroke="#C9A96E" stroke-width="0.8" fill="none" opacity="0.4"/>
+        <path d="M140 130 Q180 100 220 120 Q260 100 300 130" stroke="#D4785C" stroke-width="0.6" fill="none" opacity="0.3"/>
+        <rect x="170" y="240" width="60" height="4" rx="2" fill="#D4785C" opacity="0.2" transform="rotate(-8 200 242)"/>
+        <line x1="180" y1="260" x2="220" y2="260" stroke="#5A4F48" stroke-width="0.5" opacity="0.15"/>
+        <circle cx="200" cy="160" r="3" fill="#D4785C" opacity="0.2"/>
+        <circle cx="170" cy="180" r="2" fill="#C9A96E" opacity="0.2"/>
+        <circle cx="230" cy="175" r="2" fill="#C9A96E" opacity="0.2"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="time-display" aria-label="Current time">13:25</div>
+  <div class="bottom-bar"></div>
+</section>
+
+</body>
+</html>
